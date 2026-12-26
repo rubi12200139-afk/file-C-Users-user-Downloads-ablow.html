@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이블로 링크</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:#f5f7fa; color:#1f2937;
+    font-family:-apple-system,"Noto Sans KR",sans-serif; }
+  .wrap { max-width:480px; margin:0 auto; padding:24px 20px 48px; }
+  h1 { font-size:21px; margin:8px 0 4px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  p.sub { margin:0 0 18px; font-size:14px; color:#6b7280; line-height:1.5; }
+  .card { background:#fff; border-radius:14px; padding:18px; margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  label { display:block; font-size:13px; color:#4b5563; margin:10px 0 4px; }
+  input, textarea { width:100%; padding:12px; font-size:16px; border:1px solid #d1d5db;
+    border-radius:10px; font-family:inherit; background:#fff; }
+  textarea { min-height:70px; resize:vertical; }
+  .row { display:flex; gap:10px; } .row > div { flex:1; }
+  button { font-family:inherit; font-size:16px; font-weight:600; border:0; border-radius:12px;
+    padding:14px; cursor:pointer; width:100%; margin-top:14px; }
+  .primary { background:#2a6f4f; color:#fff; }
+  .ghost { background:#e5e7eb; color:#374151; }
+  .danger { background:#b91c1c; color:#fff; }
+  .link { background:none; color:#6b7280; font-size:13px; font-weight:400; text-decoration:underline;
+    width:auto; padding:6px; margin:8px 0 0; }
+  .msg { font-size:13px; color:#b91c1c; min-height:18px; margin-top:8px; }
+  .hint { font-size:12px; color:#6b7280; line-height:1.5; margin-top:8px; }
+  .hidden { display:none !important; }
+  .top { display:flex; justify-content:space-between; align-items:center; }
+  .top button { width:auto; margin:0; padding:8px 14px; font-size:14px; }
+  .rec { border-top:1px solid #eee; padding:12px 0; font-size:14px; line-height:1.6; }
+  .rec:first-child { border-top:0; }
+  .rec b { font-size:15px; }
+  .rec .del { background:none; color:#b91c1c; width:auto; padding:2px 0; margin:4px 0 0; font-size:13px; font-weight:400; }
+  /* 동의 팝업 */
+  .overlay { position:fixed; inset:0; background:rgba(17,24,39,.6); display:flex;
+    align-items:center; justify-content:center; padding:16px; z-index:10; }
+  .modal { background:#fff; border-radius:16px; max-width:460px; width:100%; max-height:92vh;
+    overflow:auto; padding:22px; }
+  .terms { background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px; padding:12px;
+    font-size:13px; line-height:1.65; margin:10px 0; }
+  .terms dt { font-weight:700; margin-top:8px; } .terms dt:first-child { margin-top:0; }
+  .terms dd { margin:2px 0 0; color:#4b5563; }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-size:14px; color:#1f2937; margin:12px 0 0; }
+  .chk input { width:20px; height:20px; margin-top:2px; flex:none; }
+
+  #home { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; padding:24px; }
+  #home h1 { font-size:22px; margin:0; text-align:center; }
+  #home p.sub { margin:0 0 12px; text-align:center; }
+  #home a.btn { display:block; width:100%; max-width:360px; padding:18px; text-align:center;
+    font-size:17px; font-weight:600; color:#fff; background:#2a6f4f; border-radius:14px; text-decoration:none; }
+  #home a.btn:active { opacity:.8; }
+</style>
+</head>
+<body>
+<div id="home">
+  <h1>건강한 일상을 응원합니다, 에이블로</h1>
+  <p class="sub">제품 구매부터 건강 정보, 나의 건강기록까지<br>한곳에서 확인하세요.</p>
+  <a class="btn" href="https://ablowbag.cafe24.com" target="_blank" rel="noopener">🛍 자사몰 바로가기</a>
+  <a class="btn" href="https://blog.naver.com/ablowbag" target="_blank" rel="noopener">📖 건강정보 블로그</a>
+  <a class="btn" href="#" id="openHealth">📋 나의 건강기록</a>
+</div>
+<div id="hv" class="hidden"><div class="wrap">
+
+  <button class="link" id="homeBtn" style="margin:0 0 4px">← 처음으로</button>
+
+  <!-- 1. 동의 팝업 -->
+  <div id="consent" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="ctitle">
+    <div class="modal">
+      <h2 id="ctitle">개인정보 수집·이용 동의</h2>
+      <p class="sub" style="margin-bottom:6px">건강기록을 사용하려면 아래 내용을 확인하고 동의해 주세요.</p>
+      <dl class="terms">
+        <dt>수집·이용 목적</dt><dd>고객님이 직접 건강기록(혈압, 혈당, 체중, 복용약, 메모 등)을 저장하고 열람하는 기능 제공</dd>
+        <dt>수집 항목</dt><dd>고객님이 직접 입력하는 이름, 생년월일(6자리), 병력·질환, 자주 가는 병원, 복용약, 긴급연락처, 메모, 건강 수치 기록(민감정보 포함), 비밀번호(암호화에만 사용, 저장되지 않음)</dd>
+        <dt>보관 장소와 기간</dt><dd>이 기기의 브라우저에만 암호화되어 저장되며 운영자의 서버로 전송되지 않습니다. 고객님이 삭제하거나 동의를 철회할 때까지 보관됩니다.</dd>
+        <dt>동의 거부 권리</dt><dd>동의를 거부할 수 있으며, 거부 시 건강기록 기능을 이용할 수 없습니다.</dd>
+      </dl>
+      <label class="chk"><input type="checkbox" id="c1"><span>(필수) 개인정보 수집·이용에 동의합니다.</span></label>
+      <label class="chk"><input type="checkbox" id="c2"><span>(필수) 건강 정보(민감정보) 처리에 별도로 동의합니다.</span></label>
+      <button class="primary" id="agree" disabled>동의하고 계속</button>
+      <button class="ghost" id="decline">동의하지 않음</button>
+    </div>
+  </div>
+
+  <!-- 2. 비밀번호 설정 -->
+  <section id="setup" class="hidden">
+    <h1>비밀번호 설정</h1>
+    <p class="sub">처음 한 번만 설정하며, 이후에는 이 비밀번호를 입력해야 기록을 열람할 수 있습니다.</p>
+    <div class="card">
+      <label for="pw1">비밀번호 (숫자 6자리)</label>
+      <input type="password" id="pw1" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <label for="pw2">비밀번호 확인</label>
+      <input type="password" id="pw2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      <div class="msg" id="setupMsg"></div>
+      <button class="primary" id="setupBtn">비밀번호 설정</button>
+      <p class="hint">비밀번호는 저장되지 않아 운영자도 복구할 수 없습니다. 잊으면 기록을 초기화해야 합니다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 잠금 해제 -->
+  <section id="unlock" class="hidden">
+    <h1>나의 건강기록</h1>
+    <p class="sub">비밀번호를 입력하면 기록을 볼 수 있어요.</p>
+    <div class="card">
+      <label for="pw3">비밀번호</label>
+      <input type="password" id="pw3" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password">
+      <div class="msg" id="unlockMsg"></div>
+      <button class="primary" id="unlockBtn">열람하기</button>
+      <button class="link" id="forgot">비밀번호를 잊으셨나요?</button>
+    </div>
+  </section>
+
+  <!-- 4. 기록 화면 -->
+  <section id="app" class="hidden">
+    <div class="top"><h1>나의 건강기록</h1><button class="ghost" id="lockBtn">잠그기</button></div>
+    <p class="sub">이 기록은 이 기기에만 암호화되어 저장됩니다.</p>
+    <div class="card">
+      <h2>내 정보</h2>
+      <label for="pName">이름</label><input type="text" id="pName" autocomplete="off">
+      <label for="pBirth">생년월일 (6자리)</label>
+      <input type="text" id="pBirth" inputmode="numeric" maxlength="6" placeholder="예: 800101" autocomplete="off">
+      <label>병력 / 질환</label>
+      <label class="chk"><input type="checkbox" class="cond" value="당뇨"><span>당뇨</span></label>
+      <label class="chk"><input type="checkbox" class="cond" value="고혈압"><span>고혈압</span></label>
+      <label class="chk"><input type="checkbox" class="cond" value="천식"><span>천식</span></label>
+      <label class="chk"><input type="checkbox" class="cond" value="치매"><span>치매</span></label>
+      <label for="pCond">기간 및 기타 질환</label>
+      <textarea id="pCond" placeholder="예: 고혈압 5년, 당뇨 2년"></textarea>
+      <label for="pHosp">자주 다니시는 병원</label><input type="text" id="pHosp">
+      <label for="pMed">복용약</label><textarea id="pMed"></textarea>
+      <label for="pRegular">상시 복용약</label><textarea id="pRegular"></textarea>
+      <label for="pEName">긴급·비상 연락처 (이름 / 관계)</label><input type="text" id="pEName" placeholder="예: 홍길순 (딸)">
+      <label for="pEPhone">긴급·비상 연락처 (전화번호)</label><input type="tel" id="pEPhone" inputmode="tel" placeholder="010-0000-0000">
+      <label for="pMemo">기타 메모</label><textarea id="pMemo"></textarea>
+      <div class="msg" id="profMsg"></div>
+      <button class="primary" id="saveProf">내 정보 저장</button>
+    </div>
+    <div class="card">
+      <h2>새 기록 추가</h2>
+      <label for="fDate">날짜</label><input type="date" id="fDate">
+      <div class="row">
+        <div><label for="fSys">수축기 혈압</label><input type="number" id="fSys" inputmode="numeric" placeholder="mmHg"></div>
+        <div><label for="fDia">이완기 혈압</label><input type="number" id="fDia" inputmode="numeric" placeholder="mmHg"></div>
+      </div>
+      <div class="row">
+        <div><label for="fGlu">혈당</label><input type="number" id="fGlu" inputmode="decimal" placeholder="mg/dL"></div>
+        <div><label for="fWt">체중</label><input type="number" id="fWt" inputmode="decimal" step="0.1" placeholder="kg"></div>
+      </div>
+      <label for="fMed">복용약</label><input type="text" id="fMed">
+      <label for="fMemo">메모</label><textarea id="fMemo"></textarea>
+      <div class="msg" id="appMsg"></div>
+      <button class="primary" id="saveRec">저장</button>
+    </div>
+    <div class="card">
+      <h2>기록 목록</h2>
+      <div id="list"></div>
+      <button class="ghost" id="csvBtn">CSV로 내려받기</button>
+    </div>
+    <div style="text-align:center">
+      <button class="link" id="withdraw">동의 철회 및 기록 모두 삭제</button>
+    </div>
+  </section>
+
+  <!-- 초기화 확인 -->
+  <div id="reset" class="overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>기록을 모두 삭제할까요?</h2>
+      <p class="sub">이 기기에 저장된 모든 건강기록과 동의 내역이 삭제되며 되돌릴 수 없습니다.</p>
+      <button class="danger" id="resetYes">모두 삭제</button>
+      <button class="ghost" id="resetNo">취소</button>
+    </div>
+  </div>
+
+  <!-- 저장소 사용 불가 -->
+  <section id="nostore" class="hidden">
+    <div class="card"><h2>이 환경에서는 사용할 수 없어요</h2>
+      <p class="sub">브라우저의 저장 기능이 꺼져 있습니다. 시크릿 모드를 끄거나 다른 브라우저(Chrome, Safari)로 열어 주세요.</p></div>
+  </section>
+</div></div>
+<script>
+(function () {
+  var VAULT = 'ablo_vault_v1', CONSENT = 'ablo_consent_v1', IDLE_MS = 5 * 60 * 1000;
+  var $ = function (id) { return document.getElementById(id); };
+  var key = null, salt = null, records = [], profile = {}, idleTimer = null, fails = 0, lockedUntil = 0;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function storageOK() { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true; } catch (e) { return false; } }
+
+  function b64(buf) { var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+  function deriveKey(pw, saltBytes) {
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: saltBytes, iterations: 250000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function saveVault() {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var data = new TextEncoder().encode(JSON.stringify({ p: profile, r: records }));
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, data).then(function (ct) {
+      var ok = lsSet(VAULT, JSON.stringify({ salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+      if (!ok) throw new Error('저장 실패');
+    });
+  }
+  function openVault(pw) {
+    var v = JSON.parse(lsGet(VAULT));
+    var s = unb64(v.salt);
+    return deriveKey(pw, s).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(v.iv) }, k, unb64(v.ct)).then(function (pt) {
+        var o = JSON.parse(new TextDecoder().decode(pt));
+        key = k; salt = s;
+        if (Array.isArray(o)) { profile = {}; records = o; } else { profile = o.p || {}; records = o.r || []; }
+      });
+    });
+  }
+
+  function show(id) {
+    ['setup', 'unlock', 'app', 'nostore'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); });
+  }
+  function toggle(id, on) { $(id).classList.toggle('hidden', !on); }
+
+  function route() {
+    if (!storageOK() || !(window.crypto && crypto.subtle)) { show('nostore'); return; }
+    if (!lsGet(CONSENT)) { show(null); toggle('consent', true); return; }
+    toggle('consent', false);
+    if (lsGet(VAULT)) { show('unlock'); $('pw3').value = ''; $('pw3').focus(); } else { show('setup'); }
+  }
+
+  /* 동의 */
+  function syncAgree() { $('agree').disabled = !($('c1').checked && $('c2').checked); }
+  $('c1').onchange = syncAgree; $('c2').onchange = syncAgree;
+  $('agree').onclick = function () {
+    lsSet(CONSENT, JSON.stringify({ at: new Date().toISOString(), items: ['collect', 'sensitive'] }));
+    route();
+  };
+  $('decline').onclick = function () { goHome(); };
+
+  /* 비밀번호 설정 */
+  $('setupBtn').onclick = function () {
+    var a = $('pw1').value, b = $('pw2').value, m = $('setupMsg');
+    if (!/^\d{6}$/.test(a)) { m.textContent = '비밀번호는 숫자 6자리로 입력해 주세요.'; return; }
+    if (a !== b) { m.textContent = '비밀번호가 서로 달라요.'; return; }
+    m.textContent = '';
+    salt = crypto.getRandomValues(new Uint8Array(16)); records = []; profile = {};
+    deriveKey(a, salt).then(function (k) { key = k; return saveVault(); })
+      .then(function () { $('pw1').value = ''; $('pw2').value = ''; enterApp(); })
+      .catch(function () { m.textContent = '저장하지 못했어요. 브라우저 저장 설정을 확인해 주세요.'; });
+  };
+
+  /* 잠금 해제 (열람할 때마다) */
+  function tryUnlock() {
+    var m = $('unlockMsg'), now = Date.now();
+    if (now < lockedUntil) { m.textContent = Math.ceil((lockedUntil - now) / 1000) + '초 뒤에 다시 시도해 주세요.'; return; }
+    openVault($('pw3').value).then(function () { fails = 0; m.textContent = ''; $('pw3').value = ''; enterApp(); })
+      .catch(function () {
+        fails++;
+        if (fails >= 5) { lockedUntil = Date.now() + 30000; fails = 0; m.textContent = '5회 틀렸어요. 30초 뒤에 다시 시도해 주세요.'; }
+        else m.textContent = '비밀번호가 맞지 않아요.';
+      });
+  }
+  $('unlockBtn').onclick = tryUnlock;
+  $('pw3').onkeydown = function (e) { if (e.key === 'Enter') tryUnlock(); };
+  $('forgot').onclick = function () { toggle('reset', true); };
+
+  /* 기록 화면 */
+  function enterApp() {
+    show('app'); $('fDate').value = new Date().toISOString().slice(0, 10); fillProfile(); render(); resetIdle();
+  }
+  function lock() {
+    key = null; salt = null; records = []; profile = {}; fillProfile(); $('list').textContent = ''; clearTimeout(idleTimer); route();
+  }
+  var PF = { pName: 'name', pBirth: 'birth', pCond: 'cond', pHosp: 'hosp', pMed: 'med', pRegular: 'regular', pEName: 'ename', pEPhone: 'ephone', pMemo: 'memo' };
+  function fillProfile() {
+    Object.keys(PF).forEach(function (id) { $(id).value = profile[PF[id]] || ''; });
+    var picked = profile.conds || [];
+    Array.prototype.forEach.call(document.querySelectorAll('.cond'), function (c) { c.checked = picked.indexOf(c.value) >= 0; });
+  }
+  $('saveProf').onclick = function () {
+    var m = $('profMsg'), birth = $('pBirth').value.trim();
+    if (birth && !/^\d{6}$/.test(birth)) { m.style.color = '#b91c1c'; m.textContent = '생년월일은 숫자 6자리로 입력해 주세요. (예: 800101)'; return; }
+    var p = {};
+    Object.keys(PF).forEach(function (id) { p[PF[id]] = $(id).value.trim(); });
+    p.conds = Array.prototype.filter.call(document.querySelectorAll('.cond'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    profile = p;
+    saveVault().then(function () { m.style.color = '#2a6f4f'; m.textContent = '저장되었어요.'; })
+      .catch(function () { m.style.color = '#b91c1c'; m.textContent = '저장하지 못했어요.'; });
+  };
+  function resetIdle() { clearTimeout(idleTimer); if (key) idleTimer = setTimeout(lock, IDLE_MS); }
+  ['click', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, resetIdle, true); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && key) lock(); });
+  $('lockBtn').onclick = lock;
+
+  function line(label, v, unit) { return v ? label + ' ' + v + unit + ' · ' : ''; }
+  function render() {
+    var list = $('list'); list.textContent = '';
+    if (!records.length) { var p = document.createElement('p'); p.className = 'sub'; p.textContent = '아직 기록이 없어요.'; list.appendChild(p); return; }
+    records.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (r) {
+      var d = document.createElement('div'); d.className = 'rec';
+      var t = document.createElement('b'); t.textContent = r.date; d.appendChild(t);
+      var body = document.createElement('div');
+      var bp = (r.sys && r.dia) ? '혈압 ' + r.sys + '/' + r.dia + ' · ' : '';
+      body.textContent = (bp + line('혈당', r.glu, '') + line('체중', r.wt, 'kg') + (r.med ? '복용약 ' + r.med : '')).replace(/ · $/, '');
+      d.appendChild(body);
+      if (r.memo) { var mm = document.createElement('div'); mm.textContent = r.memo; mm.style.color = '#6b7280'; d.appendChild(mm); }
+      var x = document.createElement('button'); x.className = 'del'; x.textContent = '삭제';
+      x.onclick = function () { records = records.filter(function (q) { return q.id !== r.id; }); saveVault().then(render); };
+      d.appendChild(x); list.appendChild(d);
+    });
+  }
+  $('saveRec').onclick = function () {
+    var r = { id: Date.now() + '' + Math.floor(Math.random() * 1000), date: $('fDate').value,
+      sys: $('fSys').value, dia: $('fDia').value, glu: $('fGlu').value, wt: $('fWt').value,
+      med: $('fMed').value.trim(), memo: $('fMemo').value.trim() };
+    var m = $('appMsg');
+    if (!r.date) { m.textContent = '날짜를 선택해 주세요.'; return; }
+    if (!(r.sys || r.dia || r.glu || r.wt || r.med || r.memo)) { m.textContent = '입력한 내용이 없어요.'; return; }
+    m.textContent = ''; records.push(r);
+    saveVault().then(function () {
+      ['fSys', 'fDia', 'fGlu', 'fWt', 'fMed', 'fMemo'].forEach(function (i) { $(i).value = ''; }); render();
+    }).catch(function () { m.textContent = '저장하지 못했어요.'; });
+  };
+  $('csvBtn').onclick = function () {
+    var rows = [['날짜', '수축기혈압', '이완기혈압', '혈당', '체중', '복용약', '메모']].concat(records.map(function (r) {
+      return [r.date, r.sys, r.dia, r.glu, r.wt, r.med, r.memo];
+    }));
+    var csv = '\uFEFF' + rows.map(function (row) {
+      return row.map(function (c) { c = String(c || ''); if (/^[=+\-@]/.test(c)) c = "'" + c; return '"' + c.replace(/"/g, '""') + '"'; }).join(',');
+    }).join('\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = '건강기록.csv'; document.body.appendChild(a); a.click(); a.remove();
+  };
+
+  /* 삭제·철회 */
+  $('withdraw').onclick = function () { toggle('reset', true); };
+  $('resetNo').onclick = function () { toggle('reset', false); };
+  $('resetYes').onclick = function () {
+    lsDel(VAULT); lsDel(CONSENT); key = null; salt = null; records = []; profile = {}; fillProfile();
+    $('c1').checked = false; $('c2').checked = false; syncAgree(); toggle('reset', false); route();
+  };
+
+  function goHome() {
+    key = null; salt = null; records = []; profile = {}; fillProfile(); clearTimeout(idleTimer);
+    toggle('consent', false); toggle('reset', false); $('list').textContent = '';
+    $('hv').classList.add('hidden'); $('home').classList.remove('hidden'); window.scrollTo(0, 0);
+  }
+  $('homeBtn').onclick = goHome;
+  $('openHealth').onclick = function (e) {
+    e.preventDefault();
+    $('home').classList.add('hidden'); $('hv').classList.remove('hidden'); window.scrollTo(0, 0); route();
+  };
+})();
+</script>
+</body>
+</html>
